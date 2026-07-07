@@ -1,0 +1,20 @@
+{
+  "appId": "com.rciz.app",
+  "appName": "R-CIZ",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "Camera": {
+      "permissions": ["camera", "photos"]
+    },
+    "Geolocation": {
+      "permissions": ["location"]
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "iconColor": "#4CAF50"
+    }
+  }
+}

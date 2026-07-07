@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Citizen Chatbot - CyberNova</title>
+    <link rel="stylesheet" href="chatbot.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Citizen Dashboard -->
+    <div class="dashboard">
+        <header class="dashboard-header">
+            <h1><i class="fas fa-city"></i> Citizen Portal</h1>
+            <nav class="dashboard-nav">
+                <a href="#" class="nav-item active">Dashboard</a>
+                <a href="#" class="nav-item">Report Issue</a>
+                <a href="#" class="nav-item">My Reports</a>
+                <a href="#" class="nav-item">Help</a>
+            </nav>
+        </header>
+
+        <main class="dashboard-content">
+            <div class="welcome-section">
+                <h2>Welcome to Citizen Portal</h2>
+                <p>Report civic issues, track progress, and stay informed about your city.</p>
+            </div>
+
+            <div class="quick-actions">
+                <h3>Quick Actions</h3>
+                <div class="action-grid">
+                    <div class="action-card">
+                        <i class="fas fa-road"></i>
+                        <h4>Report Pothole</h4>
+                        <p>Report road damage</p>
+                    </div>
+                    <div class="action-card">
+                        <i class="fas fa-lightbulb"></i>
+                        <h4>Streetlight Issue</h4>
+                        <p>Report broken lights</p>
+                    </div>
+                    <div class="action-card">
+                        <i class="fas fa-trash"></i>
+                        <h4>Garbage Problem</h4>
+                        <p>Report collection issues</p>
+                    </div>
+                    <div class="action-card">
+                        <i class="fas fa-tint"></i>
+                        <h4>Water Leak</h4>
+                        <p>Report water issues</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recent-reports">
+                <h3>Recent Reports</h3>
+                <div class="report-list">
+                    <div class="report-item">
+                        <div class="report-icon"><i class="fas fa-road"></i></div>
+                        <div class="report-details">
+                            <h4>Pothole on Main Street</h4>
+                            <p>Status: In Progress</p>
+                            <span class="report-date">2 days ago</span>
+                        </div>
+                    </div>
+                    <div class="report-item">
+                        <div class="report-icon"><i class="fas fa-lightbulb"></i></div>
+                        <div class="report-details">
+                            <h4>Broken Streetlight</h4>
+                            <p>Status: Resolved</p>
+                            <span class="report-date">1 week ago</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Chatbot Bubble -->
+    <div class="chatbot-container">
+        <div class="chatbot-bubble" id="chatbotBubble">
+            <img src="C:\Users\yatis\OneDrive\Documents\Cyber Nova\App\web\chatbot\assets\chatbot_icon.jpg" alt="Chatbot" class="chatbot-logo">
+            <span class="chatbot-text">Need help? Ask me!</span>
+        </div>
+
+        <!-- Chatbot Window -->
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <div class="chatbot-avatar">
+                    <img src="C:\Users\yatis\OneDrive\Documents\Cyber Nova\App\web\chatbot\assets\chatbot_icon.jpg" alt="Chatbot" class="chatbot-avatar-img">
+                </div>
+                <div class="chatbot-info">
+                    <h3>Nova - R-CIZ Assistant</h3>
+                    <span class="status">Online</span>
+                </div>
+                <div class="chatbot-controls">
+                    <button class="voice-toggle" id="voiceToggle" title="Toggle Voice">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button class="language-toggle" id="languageToggle" title="Switch Language">
+                        <i class="fas fa-globe"></i>
+                    </button>
+                    <button class="close-chatbot" id="closeChatbot">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message bot-message">
+                    <div class="message-avatar">
+                        <img src="C:\Users\yatis\OneDrive\Documents\Cyber Nova\App\web\chatbot\assets\chatbot_icon.jpg" alt="Chatbot" class="message-avatar-img">
+                    </div>
+                    <div class="message-content">
+                        <p>Hi! I'm Nova, your civic assistant. I can help you with:</p>
+                        <ul>
+                            <li>Reporting civic issues</li>
+                            <li>Tracking complaint status</li>
+                            <li>Getting information about municipal services</li>
+                        </ul>
+                        <p>How can I assist you today?</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chatbot-input-container">
+                <div class="input-wrapper">
+                    <input type="text" id="chatbotInput" placeholder="Type your question here... / अपना प्रश्न यहाँ टाइप करें..." autocomplete="off">
+                    <button class="voice-input" id="voiceInput" title="Voice Input">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button class="send-message" id="sendMessage">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+        <div class="quick-questions">
+            <button class="quick-question" data-question="How do I report a pothole?" data-question-hi="सड़क में गड्ढा कैसे रिपोर्ट करें?" data-text-hi="गड्ढा रिपोर्ट करें">Report Pothole</button>
+            <button class="quick-question" data-question="Garbage has not been collected in my street, what should I do?" data-question-hi="मेरी गली में कचरा कलेक्शन नहीं हुआ, मुझे क्या करना चाहिए?" data-text-hi="कचरा समस्या">Garbage Problem</button>
+            <button class="quick-question" data-question="How do I report a leaking water pipe?" data-question-hi="पानी के पाइप में रिसाव की रिपोर्ट कैसे करें?" data-text-hi="पानी रिसाव">Water Leak</button>
+            <button class="quick-question" data-question="How to track my complaint?" data-question-hi="अपनी शिकायत कैसे ट्रैक करें?" data-text-hi="स्थिति जांचें">Track Status</button>
+            <button class="quick-question" data-question="Can I add a photo when reporting?" data-question-hi="रिपोर्टिंग के दौरान क्या मैं फोटो जोड़ सकता हूं?" data-text-hi="फोटो अपलोड">Photo Upload</button>
+        </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading indicator -->
+    <div class="loading-indicator" id="loadingIndicator">
+        <div class="loading-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+
+    <script src="chatbot.js"></script>
+</body>
+</html>

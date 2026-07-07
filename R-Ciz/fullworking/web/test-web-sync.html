@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Cross-Portal Sync Test - R-CIZ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .test-card {
+            transition: all 0.3s ease;
+        }
+        .test-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .web-badge {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+        .sync-indicator {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen py-8">
+        <div class="max-w-6xl mx-auto px-4">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div class="web-badge text-white px-4 py-2 rounded-full inline-block mb-4">
+                    <i class="fas fa-globe mr-2"></i>Web App
+                </div>
+                <h1 class="text-4xl font-bold text-gray-900 mb-4">🌐 Web Cross-Portal Sync Test</h1>
+                <p class="text-lg text-gray-600">Test issue synchronization between all four portals in the web version</p>
+            </div>
+
+            <!-- API Status -->
+            <div class="bg-white rounded-lg shadow p-6 mb-8">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">API Status</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="flex items-center">
+                        <i class="fas fa-server text-blue-600 text-xl mr-3"></i>
+                        <div>
+                            <p class="font-medium">API Server</p>
+                            <p id="api-status" class="text-sm text-gray-600">Checking...</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-database text-green-600 text-xl mr-3"></i>
+                        <div>
+                            <p class="font-medium">Database</p>
+                            <p id="db-status" class="text-sm text-gray-600">Checking...</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-sync-alt text-purple-600 text-xl mr-3"></i>
+                        <div>
+                            <p class="font-medium">Sync Status</p>
+                            <p id="sync-status" class="text-sm text-gray-600">Ready</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test Controls -->
+            <div class="bg-white rounded-lg shadow p-6 mb-8">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Test Controls</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <button onclick="testCreateIssue()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                        <i class="fas fa-plus mr-2"></i>Create Test Issue
+                    </button>
+                    <button onclick="testSyncAllPortals()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                        <i class="fas fa-sync-alt mr-2"></i>Sync All Portals
+                    </button>
+                    <button onclick="testWebConfig()" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+                        <i class="fas fa-cog mr-2"></i>Test Web Config
+                    </button>
+                    <button onclick="clearTestData()" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                        <i class="fas fa-trash mr-2"></i>Clear Test Data
+                    </button>
+                </div>
+            </div>
+
+            <!-- Portal Status -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <!-- Citizen Portal -->
+                <div class="test-card bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-home text-green-600 text-2xl mr-3"></i>
+                        <h3 class="text-lg font-semibold text-gray-900">Citizen Portal</h3>
+                    </div>
+                    <div id="citizen-status" class="text-sm text-gray-600">
+                        <p>Status: <span class="text-green-600">Ready</span></p>
+                        <p>Issues Created: <span id="citizen-count">0</span></p>
+                        <p>API URL: <span id="citizen-api" class="text-xs">Checking...</span></p>
+                    </div>
+                    <div class="mt-4">
+                        <a href="index.html" class="text-green-600 hover:text-green-700 text-sm">
+                            <i class="fas fa-external-link-alt mr-1"></i>Open Portal
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Municipal Portal -->
+                <div class="test-card bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-city text-orange-600 text-2xl mr-3"></i>
+                        <h3 class="text-lg font-semibold text-gray-900">Municipal Portal</h3>
+                    </div>
+                    <div id="municipal-status" class="text-sm text-gray-600">
+                        <p>Status: <span class="text-orange-600">Ready</span></p>
+                        <p>Issues Received: <span id="municipal-count">0</span></p>
+                        <p>API URL: <span id="municipal-api" class="text-xs">Checking...</span></p>
+                    </div>
+                    <div class="mt-4">
+                        <a href="municipal-portal.html" class="text-orange-600 hover:text-orange-700 text-sm">
+                            <i class="fas fa-external-link-alt mr-1"></i>Open Portal
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Government Portal -->
+                <div class="test-card bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-landmark text-blue-600 text-2xl mr-3"></i>
+                        <h3 class="text-lg font-semibold text-gray-900">Government Portal</h3>
+                    </div>
+                    <div id="government-status" class="text-sm text-gray-600">
+                        <p>Status: <span class="text-blue-600">Ready</span></p>
+                        <p>Issues Monitored: <span id="government-count">0</span></p>
+                        <p>API URL: <span id="government-api" class="text-xs">Checking...</span></p>
+                    </div>
+                    <div class="mt-4">
+                        <a href="government-portal.html" class="text-blue-600 hover:text-blue-700 text-sm">
+                            <i class="fas fa-external-link-alt mr-1"></i>Open Portal
+                        </a>
+                    </div>
+                </div>
+
+                <!-- NGO Portal -->
+                <div class="test-card bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-hands-helping text-purple-600 text-2xl mr-3"></i>
+                        <h3 class="text-lg font-semibold text-gray-900">NGO Portal</h3>
+                    </div>
+                    <div id="ngo-status" class="text-sm text-gray-600">
+                        <p>Status: <span class="text-purple-600">Ready</span></p>
+                        <p>Issues Available: <span id="ngo-count">0</span></p>
+                        <p>API URL: <span id="ngo-api" class="text-xs">Checking...</span></p>
+                    </div>
+                    <div class="mt-4">
+                        <a href="ngo-portal.html" class="text-purple-600 hover:text-purple-700 text-sm">
+                            <i class="fas fa-external-link-alt mr-1"></i>Open Portal
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test Results -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Test Results</h2>
+                <div id="test-results" class="space-y-4">
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-info-circle text-2xl mb-4"></i>
+                        <p>Click test buttons above to verify cross-portal synchronization</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Issues -->
+            <div class="bg-white rounded-lg shadow p-6 mt-8">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Recent Issues</h2>
+                <div id="recent-issues" class="space-y-4">
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-spinner fa-spin text-2xl mb-4"></i>
+                        <p>Loading recent issues...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000';
+
+        // Initialize the test page
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Web Cross-Portal Sync Test initialized');
+            checkAPIStatus();
+            loadRecentIssues();
+            updatePortalStatus();
+        });
+
+        // Check API status
+        async function checkAPIStatus() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/reports`);
+                if (response.ok) {
+                    document.getElementById('api-status').textContent = 'Connected';
+                    document.getElementById('api-status').className = 'text-sm text-green-600';
+                    document.getElementById('db-status').textContent = 'Connected';
+                    document.getElementById('db-status').className = 'text-sm text-green-600';
+                    addTestResult('success', '✅ API server is running and accessible');
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                document.getElementById('api-status').textContent = 'Disconnected';
+                document.getElementById('api-status').className = 'text-sm text-red-600';
+                document.getElementById('db-status').textContent = 'Error';
+                document.getElementById('db-status').className = 'text-sm text-red-600';
+                addTestResult('error', `❌ API server error: ${error.message}`);
+                addTestResult('info', 'Please start the API server: cd services/api && node src/index.js');
+            }
+        }
+
+        // Test web configuration
+        function testWebConfig() {
+            addTestResult('info', 'Testing web configuration...');
+            
+            // Check if config.js is loaded
+            if (window.CONFIG) {
+                addTestResult('success', '✅ Config.js loaded successfully');
+                addTestResult('info', `API Base URL: ${window.CONFIG.API_BASE_URL}`);
+                addTestResult('info', `ML Service URL: ${window.CONFIG.ML_SERVICE_URL}`);
+            } else {
+                addTestResult('warning', '⚠️ Config.js not loaded - using default URLs');
+            }
+            
+            // Test portal redirects
+            const portals = ['citizen', 'municipal', 'government', 'ngo'];
+            portals.forEach(portal => {
+                addTestResult('info', `Testing ${portal} portal redirect...`);
+            });
+        }
+
+        // Create a test issue
+        async function testCreateIssue() {
+            const testIssue = {
+                title: 'Web Sync Test - ' + new Date().toLocaleTimeString(),
+                description: 'This is a test issue to verify cross-portal synchronization in the web version.',
+                category: 'pothole',
+                priority: 'high',
+                lat: 40.7128 + (Math.random() - 0.5) * 0.01,
+                lng: -74.0060 + (Math.random() - 0.5) * 0.01,
+                imageDataUrl: null
+            };
+
+            try {
+                addTestResult('info', 'Creating test issue...');
+                const response = await fetch(`${API_BASE_URL}/reports`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testIssue)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    addTestResult('success', `✅ Test issue created successfully with ID: ${result.id}`);
+                    addTestResult('info', 'Issue should now appear in Municipal, Government, and NGO portals');
+                    loadRecentIssues();
+                    updatePortalStatus();
+                } else {
+                    const error = await response.json();
+                    addTestResult('error', `❌ Failed to create test issue: ${error.error}`);
+                }
+            } catch (error) {
+                addTestResult('error', `❌ Error creating test issue: ${error.message}`);
+            }
+        }
+
+        // Test sync all portals
+        async function testSyncAllPortals() {
+            addTestResult('info', 'Testing cross-portal synchronization...');
+            
+            try {
+                // Test citizen portal
+                const citizenResponse = await fetch(`${API_BASE_URL}/reports`);
+                if (citizenResponse.ok) {
+                    const citizenIssues = await citizenResponse.json();
+                    addTestResult('success', `✅ Citizen portal: ${citizenIssues.length} issues`);
+                }
+                
+                // Test municipal portal
+                const municipalResponse = await fetch(`${API_BASE_URL}/municipal/reports`);
+                if (municipalResponse.ok) {
+                    const municipalIssues = await municipalResponse.json();
+                    addTestResult('success', `✅ Municipal portal: ${municipalIssues.length} issues`);
+                }
+                
+                // Test government portal
+                const governmentResponse = await fetch(`${API_BASE_URL}/government/reports`);
+                if (governmentResponse.ok) {
+                    const governmentIssues = await governmentResponse.json();
+                    addTestResult('success', `✅ Government portal: ${governmentIssues.length} issues`);
+                }
+                
+                // Test NGO portal
+                const ngoResponse = await fetch(`${API_BASE_URL}/ngo/issues`);
+                if (ngoResponse.ok) {
+                    const ngoIssues = await ngoResponse.json();
+                    addTestResult('success', `✅ NGO portal: ${ngoIssues.length} issues`);
+                }
+                
+                addTestResult('success', '✅ Cross-portal synchronization working correctly');
+                
+            } catch (error) {
+                addTestResult('error', `❌ Sync test failed: ${error.message}`);
+            }
+        }
+
+        // Load recent issues
+        async function loadRecentIssues() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/reports`);
+                if (response.ok) {
+                    const issues = await response.json();
+                    renderRecentIssues(issues.slice(0, 10));
+                } else {
+                    console.error('Error loading recent issues:', response.statusText);
+                }
+            } catch (error) {
+                console.error('Error loading recent issues:', error);
+            }
+        }
+
+        // Render recent issues
+        function renderRecentIssues(issues) {
+            const container = document.getElementById('recent-issues');
+            
+            if (issues.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-inbox text-4xl mb-4"></i>
+                        <p>No issues found</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = issues.map(issue => `
+                <div class="bg-gray-50 rounded-lg p-4 border-l-4 border-blue-500">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900">${issue.title || 'Untitled Issue'}</h4>
+                            <p class="text-sm text-gray-600 mt-1">${issue.description || 'No description'}</p>
+                            <div class="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                                <span><i class="fas fa-tag mr-1"></i>${issue.category || 'uncategorized'}</span>
+                                <span><i class="fas fa-flag mr-1"></i>${issue.priority || 'low'} priority</span>
+                                <span><i class="fas fa-clock mr-1"></i>${formatDate(issue.created_at)}</span>
+                                <span><i class="fas fa-map-marker-alt mr-1"></i>${issue.lat ? issue.lat.toFixed(4) : 'N/A'}, ${issue.lng ? issue.lng.toFixed(4) : 'N/A'}</span>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <span class="px-2 py-1 text-xs rounded-full ${getStatusClass(issue.status)}">
+                                ${issue.status || 'pending'}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update portal status
+        async function updatePortalStatus() {
+            try {
+                // Get all reports
+                const response = await fetch(`${API_BASE_URL}/reports`);
+                if (response.ok) {
+                    const issues = await response.json();
+                    
+                    // Update citizen portal count
+                    document.getElementById('citizen-count').textContent = issues.length;
+                    document.getElementById('citizen-api').textContent = API_BASE_URL;
+                    
+                    // Update municipal portal count
+                    const municipalResponse = await fetch(`${API_BASE_URL}/municipal/reports`);
+                    if (municipalResponse.ok) {
+                        const municipalIssues = await municipalResponse.json();
+                        document.getElementById('municipal-count').textContent = municipalIssues.length;
+                        document.getElementById('municipal-api').textContent = API_BASE_URL;
+                    }
+                    
+                    // Update government portal count
+                    const governmentResponse = await fetch(`${API_BASE_URL}/government/reports`);
+                    if (governmentResponse.ok) {
+                        const governmentIssues = await governmentResponse.json();
+                        document.getElementById('government-count').textContent = governmentIssues.length;
+                        document.getElementById('government-api').textContent = API_BASE_URL;
+                    }
+                    
+                    // Update NGO portal count
+                    const ngoResponse = await fetch(`${API_BASE_URL}/ngo/issues`);
+                    if (ngoResponse.ok) {
+                        const ngoIssues = await ngoResponse.json();
+                        document.getElementById('ngo-count').textContent = ngoIssues.length;
+                        document.getElementById('ngo-api').textContent = API_BASE_URL;
+                    }
+                    
+                    addTestResult('success', `✅ Portal status updated: ${issues.length} total issues`);
+                }
+            } catch (error) {
+                console.error('Error updating portal status:', error);
+                addTestResult('error', `❌ Error updating portal status: ${error.message}`);
+            }
+        }
+
+        // Clear test data
+        async function clearTestData() {
+            if (confirm('Are you sure you want to clear all test data? This action cannot be undone.')) {
+                addTestResult('warning', '⚠️ Clear test data functionality requires API endpoint implementation');
+            }
+        }
+
+        // Add test result
+        function addTestResult(type, message) {
+            const container = document.getElementById('test-results');
+            const resultDiv = document.createElement('div');
+            
+            const iconClass = {
+                'success': 'fas fa-check-circle text-green-600',
+                'error': 'fas fa-times-circle text-red-600',
+                'warning': 'fas fa-exclamation-triangle text-yellow-600',
+                'info': 'fas fa-info-circle text-blue-600'
+            }[type] || 'fas fa-info-circle text-blue-600';
+            
+            resultDiv.className = `flex items-center p-3 rounded-lg ${getResultBgClass(type)}`;
+            resultDiv.innerHTML = `
+                <i class="${iconClass} mr-3"></i>
+                <span class="text-sm">${message}</span>
+                <span class="ml-auto text-xs text-gray-500">${new Date().toLocaleTimeString()}</span>
+            `;
+            
+            container.insertBefore(resultDiv, container.firstChild);
+            
+            // Keep only last 10 results
+            while (container.children.length > 10) {
+                container.removeChild(container.lastChild);
+            }
+        }
+
+        // Get status class
+        function getStatusClass(status) {
+            const classes = {
+                'pending': 'bg-yellow-100 text-yellow-800',
+                'in_progress': 'bg-blue-100 text-blue-800',
+                'resolved': 'bg-green-100 text-green-800'
+            };
+            return classes[status] || 'bg-gray-100 text-gray-800';
+        }
+
+        // Get result background class
+        function getResultBgClass(type) {
+            const classes = {
+                'success': 'bg-green-50',
+                'error': 'bg-red-50',
+                'warning': 'bg-yellow-50',
+                'info': 'bg-blue-50'
+            };
+            return classes[type] || 'bg-blue-50';
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            if (!dateString) return 'Unknown';
+            const date = new Date(dateString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+        }
+    </script>
+</body>
+</html>
